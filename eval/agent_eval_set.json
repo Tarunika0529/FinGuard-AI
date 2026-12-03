@@ -1,0 +1,20 @@
+[
+  {
+    "id": "normal_transaction",
+    "description": "Low-risk transaction with standard account behavior",
+    "expected_tools": ["get_transaction", "get_transaction_history", "run_rule_engine", "score_transaction"],
+    "expected_risk": "LOW_RISK"
+  },
+  {
+    "id": "unusually_large_transaction",
+    "description": "Large amount transaction beyond historical baseline",
+    "expected_tools": ["get_transaction", "get_transaction_history", "run_rule_engine", "score_transaction"],
+    "expected_risk": "HIGH_RISK"
+  },
+  {
+    "id": "shared_device",
+    "description": "Account uses device connected to multiple accounts",
+    "expected_tools": ["get_transaction", "get_transaction_history", "analyze_graph_relationships", "run_rule_engine"] ,
+    "expected_risk": "HIGH_RISK"
+  }
+]
