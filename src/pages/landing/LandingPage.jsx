@@ -240,7 +240,7 @@ function LandingPage() {
               );
             })}
             <Link className="fg-nav-login" to="/login" onClick={closeMenu}>Log in</Link>
-            <Link className="fg-button fg-button-small" to="/login" onClick={closeMenu}>
+            <Link className="fg-button fg-button-small" to="/signup" onClick={closeMenu}>
               Get started <ArrowUpRight size={15} />
             </Link>
           </nav>

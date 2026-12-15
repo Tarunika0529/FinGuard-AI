@@ -715,8 +715,7 @@
 
 .login-submit:focus-visible,
 .password-toggle:focus-visible,
-.forgot-link:focus-visible,
-.social-login-button:focus-visible {
+.forgot-link:focus-visible {
   outline: 2px solid #7edfff;
   outline-offset: 3px;
 }
@@ -727,80 +726,40 @@
   opacity: .8;
 }
 
-.button-spinner {
-  animation: button-spin 1s linear infinite;
-}
-
-.login-separator {
+.login-page-links {
   display: flex;
   align-items: center;
-  gap: 13px;
-  margin: 22px 0 15px;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 20px;
   color: #8da3b5;
   font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 1px;
-  white-space: nowrap;
 }
 
-.login-separator::before,
-.login-separator::after {
-  height: 1px;
-  flex: 1;
-  background: rgba(130, 164, 188, .2);
-  content: "";
+.login-page-links a {
+  color: #79b9d5;
+  text-decoration: none;
+  transition: color .18s ease;
 }
 
-.social-login-options {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+.login-page-links a:hover {
+  color: #a0eaff;
 }
 
-.social-login-button {
-  display: inline-flex;
-  min-height: 48px;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  border: 1px solid rgba(126, 158, 183, .28);
-  border-radius: 9px;
-  background: rgba(7, 17, 28, .34);
-  color: #e2edf5;
-  font: inherit;
-  font-size: 14px;
-  font-weight: 550;
-  cursor: pointer;
-  transition: border-color .18s ease, background .18s ease, transform .18s ease;
+.login-page-links a:focus-visible {
+  outline: 2px solid #7edfff;
+  outline-offset: 3px;
 }
 
-.social-login-button:hover {
-  transform: translateY(-1px);
-  border-color: rgba(73, 177, 225, .55);
-  background: rgba(20, 52, 75, .48);
+.login-page-links > span {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgba(148, 171, 188, .5);
 }
 
-.provider-logo {
-  display: block;
-  flex: 0 0 auto;
-}
-
-.provider-logo--google {
-  width: 18px;
-  height: 18px;
-}
-
-.provider-logo--microsoft {
-  width: 16px;
-  height: 16px;
-}
-
-.provider-message {
-  margin: 10px 0 0;
-  color: #a9c2d4;
-  font-size: 13px;
-  line-height: 1.5;
-  text-align: center;
+.button-spinner {
+  animation: button-spin 1s linear infinite;
 }
 
 .login-assurance {
@@ -923,10 +882,6 @@
     margin-top: 24px;
   }
 
-  .login-separator {
-    margin: 14px 0 11px;
-  }
-
   .login-assurance {
     margin-top: 14px;
   }
@@ -1040,6 +995,10 @@
     margin-top: 29px;
   }
 
+  .login-page-links {
+    margin-top: 17px;
+  }
+
   .login-footer {
     padding-top: 29px;
   }
@@ -1102,8 +1061,7 @@
   .login-submit,
   .input-shell,
   .password-toggle,
-  .forgot-link,
-  .social-login-button {
+  .forgot-link {
     transition-duration: .01ms !important;
   }
 }
