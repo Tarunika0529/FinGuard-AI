@@ -1,20 +1,28 @@
 import { Search } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { mockTransactions } from '../../data/mockData';
+import { fetchOrgTransactions } from '../../services/api/analystApi';
+import type { Transaction } from '../../types';
 import { formatCurrency, formatDate } from '../../utils/formatters';
 
 const TransactionsPage = () => {
   const [query, setQuery] = useState('');
   const [selectedCountry, setSelectedCountry] = useState('All');
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
+
+  useEffect(() => {
+    fetchOrgTransactions()
+      .then(setTransactions)
+      .catch(() => setTransactions([]));
+  }, []);
 
   const filtered = useMemo(() => {
-    return mockTransactions.filter((transaction) => {
+    return transactions.filter((transaction) => {
       const matchesQuery = !query || [transaction.id, transaction.customerName, transaction.merchantName].join(' ').toLowerCase().includes(query.toLowerCase());
       const matchesCountry = selectedCountry === 'All' || transaction.country === selectedCountry;
       return matchesQuery && matchesCountry;
     });
-  }, [query, selectedCountry]);
+  }, [transactions, query, selectedCountry]);
 
   return (
     <div className="space-y-6">
@@ -23,7 +31,9 @@ const TransactionsPage = () => {
           <div className="text-xs uppercase tracking-[0.2em] text-blue-500">Payment intelligence</div>
           <h1 className="mt-2 text-3xl font-semibold text-slate-900 dark:text-white">Transactions</h1>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300">Total flagged: {mockTransactions.filter((transaction) => transaction.fraudStatus !== 'Legitimate').length}</div>
+        <div className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300">
+          Total flagged: {transactions.filter((transaction) => transaction.fraudStatus !== 'Legitimate').length}
+        </div>
       </div>
 
       <div className="card-surface p-4">
@@ -39,6 +49,8 @@ const TransactionsPage = () => {
             <option>UAE</option>
             <option>Germany</option>
             <option>UK</option>
+            <option>Singapore</option>
+            <option>Canada</option>
           </select>
         </div>
       </div>

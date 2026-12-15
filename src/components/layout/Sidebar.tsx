@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { Activity, AlertTriangle, BarChart3, Bell, BriefcaseBusiness, ChevronLeft, Database, FileText, LayoutDashboard, ShieldCheck, Sparkles, UserCog, Users, WalletCards } from 'lucide-react';
+import { BarChart3, Bell, BriefcaseBusiness, ChevronLeft, Database, FileText, LayoutDashboard, ShieldCheck, Sparkles, Users, WalletCards } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
 const navItems = [
@@ -12,7 +12,6 @@ const navItems = [
   { to: '/reports', label: 'Fraud Reports', icon: FileText },
   { to: '/alerts', label: 'Alerts', icon: Bell },
   { to: '/analytics', label: 'Analytics', icon: BarChart3 },
-  { to: '/admin', label: 'Admin Panel', icon: UserCog, admin: true },
 ];
 
 export const Sidebar = () => {
@@ -43,7 +42,7 @@ export const Sidebar = () => {
       </div>
 
       <nav className="mt-4 flex-1 space-y-2 px-3">
-        {visibleItems.map(({ to, label, icon: Icon, admin }) => (
+        {visibleItems.map(({ to, label, icon: Icon }) => (
           <NavLink
             key={label}
             to={to}
@@ -58,7 +57,6 @@ export const Sidebar = () => {
           >
             <Icon className="h-4 w-4 shrink-0" />
             {!collapsed && <span>{label}</span>}
-            {admin && !collapsed && <span className="ml-auto inline-flex rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-medium text-amber-300">Admin</span>}
           </NavLink>
         ))}
       </nav>

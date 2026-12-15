@@ -1,23 +1,113 @@
-import { Activity, BadgeAlert, BellRing, CircleDollarSign, Shield, ShieldAlert, Users } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Activity, AlertTriangle, BadgeAlert, BellRing, CircleDollarSign, FileCheck2, Shield, ShieldAlert, Users } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, ComposedChart, Legend, Line, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { dashboardStatCards, fraudByCountry, fraudByMerchant, fraudTrendData, mockAlerts, mockInvestigations, riskDistribution } from '../../data/mockData';
+import { ReportIssueModal } from '../../components/issues/ReportIssueModal';
+import { fraudTrendData } from '../../data/mockData';
 import { StatCard } from '../../components/ui/StatCard';
+import { fetchDashboardSummary, type DashboardSummaryResponse } from '../../services/api/analystApi';
 
 const COLORS = ['#22c55e', '#3b82f6', '#f59e0b', '#ef4444'];
 
 const DashboardPage = () => {
+  const [data, setData] = useState<DashboardSummaryResponse | null>(null);
+  const [issueModalOpen, setIssueModalOpen] = useState(false);
+
+  useEffect(() => {
+    fetchDashboardSummary()
+      .then((res) => setData(res))
+      .catch(() => setData(null));
+  }, []);
+
+  const summary = data?.summary;
+  const statCards = [
+    {
+      title: 'Total Transactions',
+      value: summary ? String(summary.total_transactions) : '0',
+      change: '+12.4%',
+      previous: 'vs last month',
+      indicator: 'Low risk',
+      icon: <CircleDollarSign className="h-5 w-5" />,
+    },
+    {
+      title: 'Fraudulent Transactions',
+      value: summary ? String(summary.high_risk_transactions) : '0',
+      change: '+8.9%',
+      previous: 'vs prior period',
+      indicator: 'Elevated',
+      icon: <ShieldAlert className="h-5 w-5" />,
+    },
+    {
+      title: 'High-Risk Customers',
+      value: summary ? String(summary.high_risk_customers) : '0',
+      change: '+6.3%',
+      previous: 'vs last month',
+      indicator: 'Critical',
+      icon: <Users className="h-5 w-5" />,
+    },
+    {
+      title: 'Active Fraud Cases',
+      value: summary ? String(summary.active_cases) : '0',
+      change: '+4.1%',
+      previous: 'vs last month',
+      indicator: 'In review',
+      icon: <BadgeAlert className="h-5 w-5" />,
+    },
+    {
+      title: 'Fraud Rings Detected',
+      value: summary ? String(summary.flagged_transactions) : '0',
+      change: '+2.6%',
+      previous: 'vs prior period',
+      indicator: 'Monitored',
+      icon: <Activity className="h-5 w-5" />,
+    },
+    {
+      title: 'AI Investigations Completed',
+      value: summary ? String(summary.total_alerts) : '0',
+      change: '+18.2%',
+      previous: 'vs last month',
+      indicator: 'Excellent',
+      icon: <BellRing className="h-5 w-5" />,
+    },
+  ];
+
+  const riskDistribution = data?.risk_distribution ?? [];
+  const fraudByCountry = data?.fraud_by_country ?? [];
+  const fraudByMerchant = data?.fraud_by_merchant ?? [];
+  const recentAlerts = data?.recent_alerts ?? [];
+  const recentInvestigations = data?.recent_investigations ?? [];
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <div className="text-xs font-medium uppercase tracking-[0.22em] text-blue-500">Threat overview</div>
+          <div className="text-xs font-medium uppercase tracking-[0.22em] text-blue-500">
+            Threat overview{data?.organization_name ? ` • ${data.organization_name}` : ''}
+          </div>
           <h1 className="mt-2 text-3xl font-semibold text-slate-900 dark:text-white">Investigator Dashboard</h1>
         </div>
-        <div className="rounded-xl border border-blue-500/20 bg-blue-500/10 px-3 py-2 text-sm text-blue-600 dark:text-blue-300">Last sync: 2 min ago</div>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => setIssueModalOpen(true)}
+            className="inline-flex items-center gap-2 rounded-xl border border-cyan-500/35 bg-cyan-500/15 px-3.5 py-2 text-sm font-medium text-cyan-600 transition hover:bg-cyan-500/25 dark:text-cyan-200"
+          >
+            <AlertTriangle className="h-4 w-4" />
+            Report an Issue
+          </button>
+          <Link
+            to="/my-reports"
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+          >
+            <FileCheck2 className="h-4 w-4" />
+            My Reports
+          </Link>
+          <div className="rounded-xl border border-blue-500/20 bg-blue-500/10 px-3 py-2 text-sm text-blue-600 dark:text-blue-300">Last sync: live</div>
+        </div>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
-        {dashboardStatCards.map((item) => (
+        {statCards.map((item) => (
           <StatCard
             key={item.title}
             title={item.title}
@@ -25,13 +115,7 @@ const DashboardPage = () => {
             change={item.change}
             previous={item.previous}
             indicator={item.indicator}
-            icon={
-              item.title === 'Total Transactions' ? <CircleDollarSign className="h-5 w-5" /> :
-              item.title === 'Fraudulent Transactions' ? <ShieldAlert className="h-5 w-5" /> :
-              item.title === 'High-Risk Customers' ? <Users className="h-5 w-5" /> :
-              item.title === 'Active Fraud Cases' ? <BadgeAlert className="h-5 w-5" /> :
-              item.title === 'Fraud Rings Detected' ? <Activity className="h-5 w-5" /> : <BellRing className="h-5 w-5" />
-            }
+            icon={item.icon}
           />
         ))}
       </div>
@@ -133,7 +217,7 @@ const DashboardPage = () => {
                 </tr>
               </thead>
               <tbody>
-                {mockAlerts.map((alert) => (
+                {recentAlerts.map((alert) => (
                   <tr key={alert.id} className="border-b border-slate-100 dark:border-slate-800">
                     <td className="py-3 pr-4 font-medium text-slate-800 dark:text-slate-200">{alert.id}</td>
                     <td className="py-3 pr-4"><span className="rounded-full bg-red-500/10 px-2 py-1 text-xs font-medium text-red-500">{alert.priority}</span></td>
@@ -151,7 +235,7 @@ const DashboardPage = () => {
         <div className="card-surface p-5">
           <h3 className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">Recent investigations</h3>
           <div className="space-y-3">
-            {mockInvestigations.map((item) => (
+            {recentInvestigations.map((item) => (
               <div key={item.id} className="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900/60">
                 <div className="flex items-center justify-between gap-3">
                   <div>
@@ -173,6 +257,7 @@ const DashboardPage = () => {
           </div>
         </div>
       </div>
+      <ReportIssueModal open={issueModalOpen} onClose={() => setIssueModalOpen(false)} />
     </div>
   );
 };

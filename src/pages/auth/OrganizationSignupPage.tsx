@@ -13,6 +13,7 @@ import {
   Users,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import apiClient, { extractApiError } from '../../services/api/client';
 import FinancialIntelligenceScene from './FinancialIntelligenceScene';
 import './LoginPage.css';
 import './OrganizationSignupPage.css';
@@ -113,6 +114,21 @@ const OrganizationSignupPage = () => {
   const [declarationAccepted, setDeclarationAccepted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [registeredOrgId, setRegisteredOrgId] = useState('');
+  const [submitError, setSubmitError] = useState('');
+
+  const [statusLookupOpen, setStatusLookupOpen] = useState(false);
+  const [lookupInput, setLookupInput] = useState('');
+  const [lookupLoading, setLookupLoading] = useState(false);
+  const [lookupError, setLookupError] = useState('');
+  const [lookupResult, setLookupResult] = useState<{
+    organization_id: string;
+    organization_name: string;
+    status: string;
+    rejection_reason?: string;
+    info_request_message?: string;
+    created_at: string;
+  } | null>(null);
 
   const updateField = (field: FormField, value: string) => {
     setForm((current) => ({ ...current, [field]: value }));
@@ -176,10 +192,48 @@ const OrganizationSignupPage = () => {
     event.preventDefault();
     if (loading || !validateStepTwo()) return;
 
+    setSubmitError('');
     setLoading(true);
-    await new Promise((resolve) => window.setTimeout(resolve, 750));
-    setLoading(false);
-    setSubmitted(true);
+    try {
+      const { data } = await apiClient.post<{ organization_id: string }>('/api/auth/register-organization', {
+        organization_name: form.organizationName.trim(),
+        official_email: form.officialEmail.trim(),
+        requested_analysts: Number(form.analystCount),
+        phone: `${form.phoneCountryCode} ${form.phoneNumber.trim()}`,
+        alternate_email: form.alternateEmail.trim(),
+        organization_type: form.registrationType,
+        registration_number: form.registrationNumber.trim(),
+        address: form.address.trim(),
+        city: form.city.trim(),
+        state: form.state.trim(),
+        country: form.country,
+        postal_code: form.postalCode.trim(),
+      });
+      setRegisteredOrgId(data.organization_id);
+      setSubmitted(true);
+    } catch (err) {
+      setSubmitError(extractApiError(err, 'Unable to submit organization registration. Please try again.'));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleStatusLookup = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!lookupInput.trim()) return;
+    setLookupLoading(true);
+    setLookupError('');
+    setLookupResult(null);
+    try {
+      const { data } = await apiClient.get('/api/auth/organization-status', {
+        params: { identifier: lookupInput.trim() },
+      });
+      setLookupResult(data);
+    } catch (err) {
+      setLookupError(extractApiError(err, 'No matching organization registration found.'));
+    } finally {
+      setLookupLoading(false);
+    }
   };
 
   const fieldError = (field: FormField) => errors[field] && (
@@ -242,11 +296,11 @@ const OrganizationSignupPage = () => {
                   Your organization registration request has been submitted successfully. Our platform administrator will review your details. Once approved, your organization will receive its Admin login credentials and the requested Fraud Analyst accounts.
                 </p>
                 <div className="organization-status-card">
-                  <div><CheckCircle2 size={17} /><span>Organization registration submitted</span></div>
-                  <div><span className="pending-status-dot" /><span>Status: <strong>Pending Admin Approval</strong></span></div>
+                  <div><CheckCircle2 size={17} /><span>Organization ID: <strong>{registeredOrgId || 'Assigned'}</strong></span></div>
+                  <div><span className="pending-status-dot" /><span>Status: <strong>PENDING Admin Approval</strong></span></div>
                 </div>
                 <p className="organization-success-note">
-                  Account credentials are not generated in this demo. Approved organizations will receive credentials through their registered contact email.
+                  Your registration has been saved and queued for review under FinGuard Admin Access Management.
                 </p>
                 <Link to="/login" className="login-submit organization-login-button">
                   <span>Back to Login</span>
@@ -395,7 +449,51 @@ const OrganizationSignupPage = () => {
                         <span>Continue</span>
                         <ArrowRight size={18} aria-hidden="true" />
                       </button>
-                      <p className="organization-login-prompt">Already registered? <Link to="/login">Login</Link></p>
+                      <p className="organization-login-prompt">
+                        Already registered? <Link to="/login">Login</Link> ·{' '}
+                        <button
+                          type="button"
+                          onClick={() => setStatusLookupOpen((v) => !v)}
+                          style={{ color: '#22d3ee', background: 'transparent', border: 'none', cursor: 'pointer', padding: 0, font: 'inherit' }}
+                        >
+                          Check registration status
+                        </button>
+                      </p>
+                      {statusLookupOpen && (
+                        <div className="organization-account-note" style={{ marginTop: 10 }}>
+                          <div className="organization-account-note-title">Check Registration Status</div>
+                          <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+                            <input
+                              type="text"
+                              value={lookupInput}
+                              onChange={(e) => setLookupInput(e.target.value)}
+                              placeholder="Official email or ORG ID"
+                              style={{ flex: 1, padding: '8px 10px', borderRadius: 8, background: '#020817', color: '#fff', border: '1px solid #334155', fontSize: 12 }}
+                            />
+                            <button
+                              type="button"
+                              onClick={handleStatusLookup}
+                              disabled={lookupLoading}
+                              style={{ padding: '8px 12px', borderRadius: 8, background: '#0891b2', color: '#fff', border: 'none', fontSize: 12, cursor: 'pointer' }}
+                            >
+                              {lookupLoading ? 'Checking...' : 'Check'}
+                            </button>
+                          </div>
+                          {lookupError && <p className="field-error" style={{ marginTop: 6 }}>{lookupError}</p>}
+                          {lookupResult && (
+                            <div style={{ marginTop: 8, fontSize: 12, lineHeight: 1.5 }}>
+                              <div><strong>{lookupResult.organization_name}</strong> ({lookupResult.organization_id})</div>
+                              <div>Status: <strong>{lookupResult.status}</strong></div>
+                              {lookupResult.rejection_reason && (
+                                <div style={{ color: '#fca5a5', marginTop: 4 }}>Rejection Reason: {lookupResult.rejection_reason}</div>
+                              )}
+                              {lookupResult.info_request_message && (
+                                <div style={{ color: '#fde68a', marginTop: 4 }}>Admin Message: {lookupResult.info_request_message}</div>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      )}
                     </>
                   ) : (
                     <>
@@ -529,6 +627,7 @@ const OrganizationSignupPage = () => {
                         <span>I confirm that the information provided above is accurate and that I am authorized to register this organization on FinGuard AI. I accept the platform's Terms and Privacy Policy.</span>
                       </label>
                       {errors.declaration && <p className="field-error organization-declaration-error" id="declaration-error" role="alert">{errors.declaration}</p>}
+                      {submitError && <p className="field-error organization-declaration-error" role="alert">{submitError}</p>}
 
                       <div className="organization-form-actions">
                         <button className="organization-back-button" type="button" onClick={handleBack} disabled={loading}>

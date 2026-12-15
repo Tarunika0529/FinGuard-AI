@@ -1,11 +1,44 @@
-import { ArrowLeft, Building2, CreditCard, Globe2, Laptop, ShieldAlert, Smartphone, UserRound } from 'lucide-react';
+import { ArrowLeft, Building2, Globe2, Laptop, ShieldAlert, Smartphone, UserRound } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { mockCustomers, mockTransactions } from '../../data/mockData';
+import { fetchOrgCustomerDetail } from '../../services/api/analystApi';
+import type { Customer, Transaction } from '../../types';
 
 const CustomerDetailPage = () => {
   const { id } = useParams();
-  const customer = mockCustomers.find((item) => item.id === id) ?? mockCustomers[0];
-  const relatedTransactions = mockTransactions.filter((transaction) => transaction.customerId === customer.id);
+  const [customer, setCustomer] = useState<Customer | null>(null);
+  const [relatedTransactions, setRelatedTransactions] = useState<Transaction[]>([]);
+  const [accounts, setAccounts] = useState<Array<{ account_id: string; status: string; risk_score: number; device_id: string }>>([]);
+  const [notFound, setNotFound] = useState(false);
+
+  useEffect(() => {
+    if (!id) return;
+    fetchOrgCustomerDetail(id)
+      .then((res) => {
+        setCustomer(res.customer);
+        setRelatedTransactions(res.transactions);
+        setAccounts(res.accounts);
+        setNotFound(false);
+      })
+      .catch(() => {
+        setNotFound(true);
+      });
+  }, [id]);
+
+  if (notFound) {
+    return (
+      <div className="space-y-4">
+        <Link to="/customers" className="inline-flex items-center gap-2 text-sm text-blue-500"><ArrowLeft className="h-4 w-4" /> Back to customers</Link>
+        <div className="card-surface p-6 text-slate-300">Customer not found within your organization.</div>
+      </div>
+    );
+  }
+
+  if (!customer) {
+    return <div className="card-surface p-6 text-slate-400">Loading customer profile...</div>;
+  }
+
+  const devices = Array.from(new Set(accounts.map((a) => a.device_id).filter(Boolean)));
 
   return (
     <div className="space-y-6">
@@ -48,7 +81,7 @@ const CustomerDetailPage = () => {
                   <tr key={transaction.id} className="border-t border-slate-200 dark:border-slate-800">
                     <td className="py-2 pr-4 font-medium text-blue-500"><Link to={`/transactions/${transaction.id}`}>{transaction.id}</Link></td>
                     <td className="py-2 pr-4">{transaction.merchantName}</td>
-                    <td className="py-2 pr-4">₹{transaction.amount.toLocaleString()}</td>
+                    <td className="py-2 pr-4">{transaction.amount.toLocaleString()}</td>
                     <td className="py-2 pr-4">{transaction.riskScore}</td>
                   </tr>
                 ))}
@@ -61,16 +94,24 @@ const CustomerDetailPage = () => {
           <div className="card-surface p-5">
             <h3 className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">Connected accounts</h3>
             <div className="space-y-2 text-sm">
-              <div className="flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2 dark:bg-slate-900/60"><span>Account A501</span><span className="text-blue-500">Primary</span></div>
-              <div className="flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2 dark:bg-slate-900/60"><span>Account A502</span><span className="text-amber-500">Monitoring</span></div>
+              {accounts.map((acc) => (
+                <div key={acc.account_id} className="flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2 dark:bg-slate-900/60">
+                  <span>Account {acc.account_id}</span>
+                  <span className="text-blue-500">{acc.status}</span>
+                </div>
+              ))}
             </div>
           </div>
 
           <div className="card-surface p-5">
             <h3 className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">Connected devices</h3>
             <div className="space-y-2 text-sm">
-              <div className="flex items-center gap-2 rounded-xl bg-slate-50 px-3 py-2 dark:bg-slate-900/60"><Smartphone className="h-4 w-4 text-cyan-500" /> D44</div>
-              <div className="flex items-center gap-2 rounded-xl bg-slate-50 px-3 py-2 dark:bg-slate-900/60"><Laptop className="h-4 w-4 text-violet-500" /> D12</div>
+              {devices.map((dev, idx) => (
+                <div key={dev} className="flex items-center gap-2 rounded-xl bg-slate-50 px-3 py-2 dark:bg-slate-900/60">
+                  {idx % 2 === 0 ? <Smartphone className="h-4 w-4 text-cyan-500" /> : <Laptop className="h-4 w-4 text-violet-500" />}
+                  {dev}
+                </div>
+              ))}
             </div>
           </div>
         </div>

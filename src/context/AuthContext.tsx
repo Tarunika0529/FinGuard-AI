@@ -1,64 +1,98 @@
-import { createContext, useContext, useMemo, useState } from 'react';
-import type { User, UserRole } from '../types';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import apiClient, {
+  clearStoredToken,
+  extractApiError,
+  getStoredToken,
+  setStoredToken,
+} from '../services/api/client';
+import type { User } from '../types';
+
+interface LoginResult {
+  ok: boolean;
+  user?: User;
+  error?: string;
+}
 
 interface AuthContextValue {
   user: User | null;
   isAuthenticated: boolean;
-  login: (email: string, password: string, rememberMe?: boolean) => Promise<boolean>;
-  signup: (fullName: string, email: string, password: string, role: UserRole) => Promise<boolean>;
-  logout: () => void;
+  authLoading: boolean;
+  login: (identifier: string, password: string, rememberMe?: boolean) => Promise<LoginResult>;
+  logout: () => Promise<void>;
+  refreshUser: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
-const demoUser: User = {
-  id: 'U101',
-  fullName: 'Aisha Nair',
-  email: 'analyst@finguard.ai',
-  role: 'Fraud Analyst',
-  isActive: true,
-  lastLogin: new Date().toISOString(),
-};
-
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
-  const [user, setUser] = useState<User | null>(() => {
-    const storedUser = localStorage.getItem('finguard-user');
-    return storedUser ? JSON.parse(storedUser) : demoUser;
-  });
+  const [user, setUser] = useState<User | null>(null);
+  const [authLoading, setAuthLoading] = useState<boolean>(Boolean(getStoredToken()));
 
-  const login = async (email: string, password: string, rememberMe = true) => {
-    if (!email || !password) return false;
-
-    const nextUser = { ...demoUser, email };
-    setUser(nextUser);
-    if (rememberMe) {
-      localStorage.setItem('finguard-user', JSON.stringify(nextUser));
+  const refreshUser = useCallback(async () => {
+    const token = getStoredToken();
+    if (!token) {
+      setUser(null);
+      setAuthLoading(false);
+      return;
     }
-    return true;
-  };
+    try {
+      const { data } = await apiClient.get<{ user: User }>('/api/auth/me');
+      setUser(data.user);
+    } catch {
+      clearStoredToken();
+      setUser(null);
+    } finally {
+      setAuthLoading(false);
+    }
+  }, []);
 
-  const signup = async (fullName: string, email: string, password: string, role: UserRole) => {
-    if (!fullName || !email || !password) return false;
-    const nextUser = { ...demoUser, fullName, email, role };
-    setUser(nextUser);
-    localStorage.setItem('finguard-user', JSON.stringify(nextUser));
-    return true;
-  };
+  useEffect(() => {
+    void refreshUser();
+  }, [refreshUser]);
 
-  const logout = () => {
-    setUser(null);
-    localStorage.removeItem('finguard-user');
-  };
+  const login = useCallback(async (identifier: string, password: string, rememberMe = true): Promise<LoginResult> => {
+    if (!identifier.trim() || !password) {
+      return { ok: false, error: 'Please enter your credentials.' };
+    }
+    try {
+      const { data } = await apiClient.post<{ access_token: string; user: User }>('/api/auth/login', {
+        identifier: identifier.trim(),
+        password,
+      });
+      setStoredToken(data.access_token, rememberMe);
+      setUser(data.user);
+      return { ok: true, user: data.user };
+    } catch (error) {
+      return {
+        ok: false,
+        error: extractApiError(error, 'Those sign-in details weren’t recognized. Check them and try again.'),
+      };
+    }
+  }, []);
+
+  const logout = useCallback(async () => {
+    try {
+      if (getStoredToken()) {
+        await apiClient.post('/api/auth/logout');
+      }
+    } catch {
+      // Ignore network errors during logout cleanup
+    } finally {
+      clearStoredToken();
+      setUser(null);
+    }
+  }, []);
 
   const value = useMemo<AuthContextValue>(
     () => ({
       user,
       isAuthenticated: Boolean(user),
+      authLoading,
       login,
-      signup,
       logout,
+      refreshUser,
     }),
-    [user],
+    [user, authLoading, login, logout, refreshUser],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

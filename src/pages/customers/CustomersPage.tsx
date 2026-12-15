@@ -1,19 +1,27 @@
 import { Search } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { mockCustomers } from '../../data/mockData';
+import { fetchOrgCustomers } from '../../services/api/analystApi';
+import type { Customer } from '../../types';
 
 const CustomersPage = () => {
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState('All');
+  const [customers, setCustomers] = useState<Customer[]>([]);
+
+  useEffect(() => {
+    fetchOrgCustomers()
+      .then(setCustomers)
+      .catch(() => setCustomers([]));
+  }, []);
 
   const filtered = useMemo(() => {
-    return mockCustomers.filter((customer) => {
+    return customers.filter((customer) => {
       const matchesQuery = !query || `${customer.id} ${customer.name} ${customer.country}`.toLowerCase().includes(query.toLowerCase());
       const matchesStatus = status === 'All' || customer.status === status;
       return matchesQuery && matchesStatus;
     });
-  }, [query, status]);
+  }, [customers, query, status]);
 
   return (
     <div className="space-y-6">
@@ -63,8 +71,8 @@ const CustomersPage = () => {
                   <td className="px-4 py-3">{customer.accountCount}</td>
                   <td className="px-4 py-3">{customer.riskScore}</td>
                   <td className="px-4 py-3">{customer.fraudCases}</td>
-                  <td className="px-4 py-3"><span className="rounded-full bg-amber-500/10 px-2 py-1 text-xs text-amber-500">{customer.status}</span></td>
-                  <td className="px-4 py-3">{new Date(customer.lastActivity).toLocaleDateString()}</td>
+                  <td className="px-4 py-3"><span className="rounded-full bg-blue-500/10 px-2 py-1 text-xs text-blue-500">{customer.status}</span></td>
+                  <td className="px-4 py-3">{new Date(customer.lastActivity).toLocaleString()}</td>
                 </tr>
               ))}
             </tbody>

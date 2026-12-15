@@ -1,7 +1,9 @@
-import { Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes } from 'react-router-dom';
 import Layout from './layouts/Layout';
+import AdminLayout from './layouts/AdminLayout';
 import LoginPage from './pages/auth/LoginPage';
 import OrganizationSignupPage from './pages/auth/OrganizationSignupPage';
+import ActivateAccountPage from './pages/auth/ActivateAccountPage';
 import ForgotPasswordPage from './pages/auth/ForgotPasswordPage';
 import ResetPasswordPage from './pages/auth/ResetPasswordPage';
 import DashboardPage from './pages/dashboard/DashboardPage';
@@ -16,7 +18,13 @@ import AssistantPage from './pages/assistant/AssistantPage';
 import ReportsPage from './pages/reports/ReportsPage';
 import AlertsPage from './pages/alerts/AlertsPage';
 import AnalyticsPage from './pages/analytics/AnalyticsPage';
-import AdminPage from './pages/admin/AdminPage';
+import AdminDashboardPage from './pages/admin/AdminDashboardPage';
+import OrganizationsPage from './pages/admin/OrganizationsPage';
+import AnalystsPage from './pages/admin/AnalystsPage';
+import AccessGrantingPage from './pages/admin/AccessGrantingPage';
+import AlertsReportsPage from './pages/admin/AlertsReportsPage';
+import AdminSettingsPage from './pages/admin/AdminSettingsPage';
+import MyReportsPage from './pages/issues/MyReportsPage';
 import { ProtectedRoute } from './routes/ProtectedRoute';
 import { AuthProvider } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
@@ -30,10 +38,25 @@ function App() {
           <Route path="/" element={<LandingPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/signup" element={<OrganizationSignupPage />} />
+          <Route path="/activate-account" element={<ActivateAccountPage />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
 
-          <Route element={<ProtectedRoute />}>
+          {/* Dedicated ADMIN Routes */}
+          <Route element={<ProtectedRoute allowedRoles={['ADMIN']} />}>
+            <Route element={<AdminLayout />}>
+              <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
+              <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
+              <Route path="/admin/organizations" element={<OrganizationsPage />} />
+              <Route path="/admin/analysts" element={<AnalystsPage />} />
+              <Route path="/admin/access" element={<AccessGrantingPage />} />
+              <Route path="/admin/alerts-reports" element={<AlertsReportsPage />} />
+              <Route path="/admin/settings" element={<AdminSettingsPage />} />
+            </Route>
+          </Route>
+
+          {/* Dedicated ANALYST Routes (existing layout & modules preserved) */}
+          <Route element={<ProtectedRoute allowedRoles={['ANALYST']} />}>
             <Route element={<Layout />}>
               <Route path="/dashboard" element={<DashboardPage />} />
               <Route path="/transactions" element={<TransactionsPage />} />
@@ -47,7 +70,7 @@ function App() {
               <Route path="/reports" element={<ReportsPage />} />
               <Route path="/alerts" element={<AlertsPage />} />
               <Route path="/analytics" element={<AnalyticsPage />} />
-              <Route path="/admin" element={<AdminPage />} />
+              <Route path="/my-reports" element={<MyReportsPage />} />
             </Route>
           </Route>
         </Routes>

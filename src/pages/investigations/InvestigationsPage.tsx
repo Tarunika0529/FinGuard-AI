@@ -1,7 +1,17 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { mockInvestigations } from '../../data/mockData';
+import { fetchOrgInvestigations } from '../../services/api/analystApi';
+import type { Investigation } from '../../types';
 
 const InvestigationsPage = () => {
+  const [investigations, setInvestigations] = useState<Investigation[]>([]);
+
+  useEffect(() => {
+    fetchOrgInvestigations()
+      .then(setInvestigations)
+      .catch(() => setInvestigations([]));
+  }, []);
+
   return (
     <div className="space-y-6">
       <div>
@@ -24,7 +34,7 @@ const InvestigationsPage = () => {
               </tr>
             </thead>
             <tbody>
-              {mockInvestigations.map((item) => (
+              {investigations.map((item) => (
                 <tr key={item.id} className="border-t border-slate-200 dark:border-slate-800">
                   <td className="px-4 py-3 font-medium text-blue-500"><Link to={`/investigations/${item.transactionId}`}>{item.id}</Link></td>
                   <td className="px-4 py-3">{item.transactionId}</td>

@@ -1,13 +1,30 @@
+from __future__ import annotations
+
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.db.mongodb import MongoDBClient
 from app.db.neo4j import Neo4jClient
+from app.db.seed_admin import seed_admin_and_platform
+from app.db.store import DataStore
+from app.routers.admin import router as admin_router
 from app.routers.agent import router as agent_router
-from app.routers.transactions import router as transactions_router
+from app.routers.analyst import router as analyst_router
+from app.routers.auth import router as auth_router
 from app.routers.dashboard import router as dashboard_router
+from app.routers.issue_reports import admin_issues_router, analyst_issues_router
+from app.routers.transactions import router as transactions_router
 
-app = FastAPI(title='FinGuard AI', version='0.1.0')
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    seed_admin_and_platform(verbose=False)
+    yield
+
+
+app = FastAPI(title='FinGuard AI', version='0.2.0', lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -16,6 +33,11 @@ app.add_middleware(
     allow_headers=['*'],
 )
 
+app.include_router(auth_router, prefix='/api/auth', tags=['auth'])
+app.include_router(admin_router, prefix='/api/admin', tags=['admin'])
+app.include_router(admin_issues_router, prefix='/api/admin/issues', tags=['admin-issues'])
+app.include_router(analyst_issues_router, prefix='/api/issues', tags=['issues'])
+app.include_router(analyst_router, prefix='/api', tags=['analyst'])
 app.include_router(agent_router, prefix='/api/agent', tags=['agent'])
 app.include_router(transactions_router, prefix='/api/transactions', tags=['transactions'])
 app.include_router(dashboard_router, prefix='/api/dashboard', tags=['dashboard'])
@@ -25,10 +47,12 @@ app.include_router(dashboard_router, prefix='/api/dashboard', tags=['dashboard']
 def health_check() -> dict:
     mongo_status = MongoDBClient.health_check()
     neo4j_status = Neo4jClient.health_check()
+    storage_mode = DataStore.backend_mode()
     overall = 'ok' if mongo_status['status'] == 'ok' and neo4j_status['status'] == 'ok' else 'degraded'
     return {
         'status': overall,
         'service': 'finguard-ai',
+        'storage_mode': storage_mode,
         'mongodb': 'healthy' if mongo_status['status'] == 'ok' else 'unhealthy',
         'neo4j': 'healthy' if neo4j_status['status'] == 'ok' else 'unhealthy',
         'details': {

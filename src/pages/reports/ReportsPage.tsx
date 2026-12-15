@@ -1,7 +1,17 @@
+import { useEffect, useState } from 'react';
 import { Download, FileText, Printer as PrintIcon, Share2 } from 'lucide-react';
-import { mockCaseData } from '../../data/mockData';
+import { fetchOrgReports } from '../../services/api/analystApi';
+import type { FraudCase } from '../../types';
 
 const ReportsPage = () => {
+  const [reports, setReports] = useState<FraudCase[]>([]);
+
+  useEffect(() => {
+    fetchOrgReports()
+      .then(setReports)
+      .catch(() => setReports([]));
+  }, []);
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
@@ -16,7 +26,7 @@ const ReportsPage = () => {
       </div>
 
       <div className="card-surface p-6">
-        {mockCaseData.map((report) => (
+        {reports.map((report) => (
           <div key={report.id} className="space-y-6">
             <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
               <div>

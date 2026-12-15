@@ -22,3 +22,11 @@
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# Python / Backend local environment & databases
+backend/.venv/
+backend/mongo_data/
+backend/finguard.db
+**/__pycache__/
+*.pyc
+*.tsbuildinfo

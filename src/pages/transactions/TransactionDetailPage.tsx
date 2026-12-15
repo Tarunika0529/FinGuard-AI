@@ -1,11 +1,40 @@
-import { ArrowLeft, Building2, CreditCard, Database, Globe2, ShieldAlert, Smartphone, UserCircle2 } from 'lucide-react';
+import { ArrowLeft, Building2, CreditCard, Globe2, ShieldAlert, Smartphone, UserCircle2 } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { mockTransactions } from '../../data/mockData';
+import { fetchOrgTransactionById } from '../../services/api/analystApi';
+import type { Transaction } from '../../types';
 import { formatCurrency, formatDate } from '../../utils/formatters';
 
 const TransactionDetailPage = () => {
   const { id } = useParams();
-  const transaction = mockTransactions.find((item) => item.id === id) ?? mockTransactions[0];
+  const [transaction, setTransaction] = useState<Transaction | null>(null);
+  const [notFound, setNotFound] = useState(false);
+
+  useEffect(() => {
+    if (!id) return;
+    fetchOrgTransactionById(id)
+      .then((tx) => {
+        setTransaction(tx);
+        setNotFound(false);
+      })
+      .catch(() => {
+        setTransaction(null);
+        setNotFound(true);
+      });
+  }, [id]);
+
+  if (notFound) {
+    return (
+      <div className="space-y-4">
+        <Link to="/transactions" className="inline-flex items-center gap-2 text-sm text-blue-500"><ArrowLeft className="h-4 w-4" /> Back</Link>
+        <div className="card-surface p-6 text-slate-300">Transaction not found within your organization.</div>
+      </div>
+    );
+  }
+
+  if (!transaction) {
+    return <div className="card-surface p-6 text-slate-400">Loading transaction details...</div>;
+  }
 
   return (
     <div className="space-y-6">

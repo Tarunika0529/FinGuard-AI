@@ -1,10 +1,41 @@
-import { AlertTriangle, ArrowLeft, Database, ShieldCheck, Sparkles } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { mockGraphNodes, mockTransactions } from '../../data/mockData';
+import apiClient from '../../services/api/client';
+import type { GraphNode, Transaction } from '../../types';
 
 const InvestigationDetailPage = () => {
   const { transactionId } = useParams();
-  const transaction = mockTransactions.find((item) => item.id === transactionId) ?? mockTransactions[0];
+  const [transaction, setTransaction] = useState<Transaction | null>(null);
+  const [nodes, setNodes] = useState<GraphNode[]>([]);
+  const [notFound, setNotFound] = useState(false);
+
+  useEffect(() => {
+    if (!transactionId) return;
+    apiClient
+      .get<{ transaction: Transaction; connected_entities: GraphNode[] }>(`/api/investigations/${encodeURIComponent(transactionId)}`)
+      .then(({ data }) => {
+        setTransaction(data.transaction);
+        setNodes(data.connected_entities);
+        setNotFound(false);
+      })
+      .catch(() => {
+        setNotFound(true);
+      });
+  }, [transactionId]);
+
+  if (notFound) {
+    return (
+      <div className="space-y-4">
+        <Link to="/investigations" className="inline-flex items-center gap-2 text-sm text-blue-500"><ArrowLeft className="h-4 w-4" /> Back</Link>
+        <div className="card-surface p-6 text-slate-300">Transaction not found within your organization.</div>
+      </div>
+    );
+  }
+
+  if (!transaction) {
+    return <div className="card-surface p-6 text-slate-400">Loading investigation workspace...</div>;
+  }
 
   const riskFactors = [
     'Shared device across multiple accounts',
@@ -26,11 +57,13 @@ const InvestigationDetailPage = () => {
             <div className="text-xs uppercase tracking-[0.2em] text-blue-500">Fraud investigation</div>
             <h1 className="mt-2 text-3xl font-semibold text-slate-900 dark:text-white">{transaction.id}</h1>
           </div>
-          <div className="rounded-2xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm font-medium text-red-500">Risk Level: CRITICAL</div>
+          <div className="rounded-2xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm font-medium text-red-500">
+            Risk Level: {transaction.riskScore >= 85 ? 'CRITICAL' : transaction.riskScore >= 70 ? 'HIGH' : 'MODERATE'}
+          </div>
         </div>
 
         <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-          <div className="rounded-2xl border border-slate-200 p-4 dark:border-slate-800"><div className="text-xs text-slate-500 dark:text-slate-400">Amount</div><div className="mt-2 text-xl font-semibold">₹{transaction.amount.toLocaleString()}</div></div>
+          <div className="rounded-2xl border border-slate-200 p-4 dark:border-slate-800"><div className="text-xs text-slate-500 dark:text-slate-400">Amount</div><div className="mt-2 text-xl font-semibold">{transaction.amount.toLocaleString()} {transaction.currency}</div></div>
           <div className="rounded-2xl border border-slate-200 p-4 dark:border-slate-800"><div className="text-xs text-slate-500 dark:text-slate-400">Customer</div><div className="mt-2 text-xl font-semibold">{transaction.customerName}</div></div>
           <div className="rounded-2xl border border-slate-200 p-4 dark:border-slate-800"><div className="text-xs text-slate-500 dark:text-slate-400">Merchant</div><div className="mt-2 text-xl font-semibold">{transaction.merchantName}</div></div>
           <div className="rounded-2xl border border-slate-200 p-4 dark:border-slate-800"><div className="text-xs text-slate-500 dark:text-slate-400">Country</div><div className="mt-2 text-xl font-semibold">{transaction.country}</div></div>
@@ -52,7 +85,7 @@ const InvestigationDetailPage = () => {
               </div>
               <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900/60">
                 <div className="text-xs uppercase tracking-[0.2em] text-slate-500">Risk level</div>
-                <div className="mt-2 text-3xl font-semibold text-amber-500">CRITICAL</div>
+                <div className="mt-2 text-3xl font-semibold text-amber-500">{transaction.riskScore >= 85 ? 'CRITICAL' : 'HIGH'}</div>
               </div>
             </div>
           </div>
@@ -79,7 +112,7 @@ const InvestigationDetailPage = () => {
           <div className="card-surface p-5">
             <h3 className="text-lg font-semibold text-slate-900 dark:text-white">Connected entities</h3>
             <div className="mt-4 space-y-3">
-              {mockGraphNodes.slice(0, 4).map((node) => (
+              {nodes.slice(0, 4).map((node) => (
                 <div key={node.id} className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900/60">
                   <div>
                     <div className="font-medium text-slate-800 dark:text-slate-100">{node.label}</div>
@@ -94,7 +127,7 @@ const InvestigationDetailPage = () => {
           <div className="card-surface p-5">
             <h3 className="text-lg font-semibold text-slate-900 dark:text-white">AI evidence summary</h3>
             <div className="mt-4 rounded-2xl border border-cyan-500/20 bg-cyan-500/10 p-4 text-sm text-cyan-100">
-              The transaction shows abnormal clustering: device D44 has been reused by seven accounts, and IP 192.xxx appears in five recent customer profiles. This cross-entity pattern strongly indicates coordinated account compromise or mule activity.
+              Graph analysis for {transaction.id} highlights linked entity risk across {transaction.deviceId} and {transaction.ipId} with {transaction.merchantName}.
             </div>
           </div>
         </div>

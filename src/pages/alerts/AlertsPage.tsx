@@ -1,6 +1,16 @@
-import { mockAlerts } from '../../data/mockData';
+import { useEffect, useState } from 'react';
+import { fetchOrgAlerts } from '../../services/api/analystApi';
+import type { Alert } from '../../types';
 
 const AlertsPage = () => {
+  const [alerts, setAlerts] = useState<Alert[]>([]);
+
+  useEffect(() => {
+    fetchOrgAlerts()
+      .then(setAlerts)
+      .catch(() => setAlerts([]));
+  }, []);
+
   return (
     <div className="space-y-6">
       <div>
@@ -24,7 +34,7 @@ const AlertsPage = () => {
               </tr>
             </thead>
             <tbody>
-              {mockAlerts.map((alert) => (
+              {alerts.map((alert) => (
                 <tr key={alert.id} className="border-t border-slate-200 dark:border-slate-800">
                   <td className="px-4 py-3 font-medium text-slate-800 dark:text-slate-100">{alert.id}</td>
                   <td className="px-4 py-3"><span className="rounded-full bg-red-500/10 px-2 py-1 text-xs text-red-500">{alert.priority}</span></td>

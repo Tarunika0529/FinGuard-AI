@@ -1,9 +1,9 @@
 import { Alert, Customer, FraudCase, FraudRule, GraphEdge, GraphNode, Investigation, Merchant, NotificationItem, Transaction, User } from '../types';
 
 export const mockUsers: User[] = [
-  { id: 'U101', fullName: 'Aisha Nair', email: 'aisha@finguard.ai', role: 'Fraud Analyst', isActive: true, lastLogin: '2026-08-15T09:20:00Z' },
-  { id: 'U102', fullName: 'Marcus Chen', email: 'marcus@finguard.ai', role: 'Administrator', isActive: true, lastLogin: '2026-08-16T13:10:00Z' },
-  { id: 'U103', fullName: 'Priya Raman', email: 'priya@finguard.ai', role: 'Fraud Analyst', isActive: true, lastLogin: '2026-08-16T08:05:00Z' },
+  { user_id: 'U101', name: 'Aisha Nair', email: 'aisha@finguard.ai', role: 'ANALYST', organization_id: 'ORG-APEX', status: 'ACTIVE', access_status: 'GRANTED', last_login: '2026-08-15T09:20:00Z' },
+  { user_id: 'U102', name: 'Marcus Chen', email: 'marcus@finguard.ai', role: 'ADMIN', organization_id: null, status: 'ACTIVE', access_status: 'GRANTED', last_login: '2026-08-16T13:10:00Z' },
+  { user_id: 'U103', name: 'Priya Raman', email: 'priya@finguard.ai', role: 'ANALYST', organization_id: 'ORG-APEX', status: 'ACTIVE', access_status: 'GRANTED', last_login: '2026-08-16T08:05:00Z' },
 ];
 
 export const mockCustomers: Customer[] = [

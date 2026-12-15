@@ -1,5 +1,9 @@
 export type ThemeMode = 'light' | 'dark';
-export type UserRole = 'Fraud Analyst' | 'Administrator';
+export type UserRole = 'ADMIN' | 'ANALYST';
+export type UserStatus = 'ACTIVE' | 'INACTIVE' | 'PENDING' | 'REVOKED';
+export type AccessStatus = 'GRANTED' | 'PENDING' | 'REVOKED';
+export type OrgStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'SUSPENDED' | 'REVOKED' | 'ACTIVE';
+
 export type Severity = 'Critical' | 'High' | 'Medium' | 'Low';
 export type RiskLevel = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
 export type TransactionStatus = 'Pending' | 'Flagged' | 'Reviewed' | 'Cleared';
@@ -7,12 +11,137 @@ export type InvestigationStatus = 'Open' | 'Investigating' | 'Escalated' | 'Reso
 export type AlertStatus = 'New' | 'Investigating' | 'Resolved' | 'Dismissed';
 
 export interface User {
-  id: string;
-  fullName: string;
+  user_id: string;
+  name: string;
   email: string;
   role: UserRole;
-  isActive: boolean;
-  lastLogin: string;
+  organization_id?: string | null;
+  organization_name?: string | null;
+  status: UserStatus;
+  access_status: AccessStatus;
+  last_login?: string | null;
+  created_at?: string;
+}
+
+export interface OrganizationUsage {
+  transactions: number;
+  investigations: number;
+  alerts: number;
+  customers: number;
+}
+
+export interface Organization {
+  organization_id: string;
+  organization_name: string;
+  organization_type?: string;
+  registration_number?: string;
+  official_email: string;
+  alternate_email?: string;
+  contact_person: string;
+  phone: string;
+  address: string;
+  city?: string;
+  state?: string;
+  country?: string;
+  postal_code?: string;
+  requested_analysts?: number;
+  status: OrgStatus;
+  rejection_reason?: string;
+  info_request_message?: string;
+  info_requested_at?: string | null;
+  approved_at?: string | null;
+  approved_by?: string | null;
+  created_at: string;
+  analyst_count?: number;
+  active_analyst_count?: number;
+  usage?: OrganizationUsage;
+}
+
+export interface ActivityLog {
+  log_id: string;
+  user_id: string;
+  actor_name: string;
+  actor_email: string;
+  actor_role: string;
+  organization_id?: string | null;
+  action: string;
+  description: string;
+  timestamp: string;
+}
+
+export interface AccessRequest {
+  request_id: string;
+  name: string;
+  email: string;
+  organization_id: string;
+  organization_name?: string;
+  reason?: string;
+  status: 'PENDING' | 'APPROVED' | 'REJECTED';
+  requested_at: string;
+  reviewed_at?: string | null;
+  reviewed_by?: string | null;
+}
+
+export interface PlatformSettings {
+  allow_analyst_access_requests: boolean;
+  require_admin_approval: boolean;
+  session_timeout_hours: number;
+  min_password_length: number;
+  enforce_org_isolation: boolean;
+  audit_retention_days: number;
+}
+
+export type IssueProblem =
+  | 'Unable to Login'
+  | 'AI Assistant Not Responding'
+  | 'Fraud Detection Issue'
+  | 'Unable to Generate Reports'
+  | 'Dashboard or Page Not Loading'
+  | 'Transaction Analysis Issue'
+  | 'Graph Explorer Issue'
+  | 'Other';
+
+export type IssueStatus = 'NEW' | 'IN_PROGRESS' | 'RESOLVED';
+
+export interface IssueReport {
+  report_id: string;
+  analyst_id: string;
+  analyst_name: string;
+  analyst_email: string;
+  organization_id: string;
+  organization_name: string;
+  problem: IssueProblem;
+  description: string;
+  status: IssueStatus;
+  admin_response: string;
+  responded_by?: string | null;
+  responded_at?: string | null;
+  is_read: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AdminOverviewResponse {
+  stats: {
+    total_organizations: number;
+    active_organizations: number;
+    suspended_organizations: number;
+    total_fraud_analysts: number;
+    active_analyst_accounts: number;
+    pending_access_requests: number;
+    recently_created_accounts: number;
+  };
+  organization_overview: Organization[];
+  recent_organizations: Organization[];
+  pending_organizations?: Organization[];
+  pending_requests: AccessRequest[];
+  recently_created_list: User[];
+  account_status_summary: {
+    active: number;
+    inactive: number;
+    revoked: number;
+    pending: number;
+  };
 }
 
 export interface Customer {

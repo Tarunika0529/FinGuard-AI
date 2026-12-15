@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowRight, Eye, EyeOff, Fingerprint, KeyRound, LoaderCircle, Mail, ShieldCheck } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
@@ -7,7 +7,7 @@ import './LoginPage.css';
 
 const LoginPage = () => {
   const navigate = useNavigate();
-  const { login } = useAuth();
+  const { login, isAuthenticated, user } = useAuth();
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(true);
@@ -16,6 +16,12 @@ const LoginPage = () => {
   const [identifierError, setIdentifierError] = useState('');
   const [passwordError, setPasswordError] = useState('');
   const [formError, setFormError] = useState('');
+
+  useEffect(() => {
+    if (isAuthenticated && user) {
+      navigate(user.role === 'ADMIN' ? '/admin/dashboard' : '/dashboard', { replace: true });
+    }
+  }, [isAuthenticated, user, navigate]);
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -46,13 +52,13 @@ const LoginPage = () => {
 
     setLoading(true);
     try {
-      const success = await login(trimmedIdentifier, password, rememberMe);
-      if (!success) {
-        setFormError('Those sign-in details weren’t recognized. Check them and try again.');
+      const result = await login(trimmedIdentifier, password, rememberMe);
+      if (!result.ok || !result.user) {
+        setFormError(result.error || 'Those sign-in details weren’t recognized. Check them and try again.');
         return;
       }
 
-      navigate('/dashboard');
+      navigate(result.user.role === 'ADMIN' ? '/admin/dashboard' : '/dashboard', { replace: true });
     } catch {
       setFormError('We couldn’t sign you in right now. Please try again.');
     } finally {

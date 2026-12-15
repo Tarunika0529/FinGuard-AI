@@ -1,9 +1,25 @@
+import { useEffect, useState } from 'react';
 import { Bar, BarChart, CartesianGrid, Cell, ComposedChart, Legend, Line, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { fraudByCountry, fraudByMerchant, fraudTrendData, riskDistribution } from '../../data/mockData';
+import { fraudTrendData } from '../../data/mockData';
+import { fetchOrgAnalytics } from '../../services/api/analystApi';
 
 const pieColors = ['#3b82f6', '#22c55e', '#f59e0b', '#ef4444', '#8b5cf6'];
 
 const AnalyticsPage = () => {
+  const [riskDistribution, setRiskDistribution] = useState<Array<{ name: string; value: number }>>([]);
+  const [fraudByCountry, setFraudByCountry] = useState<Array<{ country: string; fraud: number }>>([]);
+  const [fraudByMerchant, setFraudByMerchant] = useState<Array<{ merchant: string; value: number }>>([]);
+
+  useEffect(() => {
+    fetchOrgAnalytics()
+      .then((res) => {
+        setRiskDistribution(res.risk_distribution);
+        setFraudByCountry(res.fraud_by_country);
+        setFraudByMerchant(res.fraud_by_merchant);
+      })
+      .catch(() => {});
+  }, []);
+
   return (
     <div className="space-y-6">
       <div>
