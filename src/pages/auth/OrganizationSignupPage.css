@@ -1,0 +1,641 @@
+.organization-signup.login-page {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+  place-items: stretch;
+}
+
+.organization-signup .login-shell {
+  height: 100%;
+  min-height: 0;
+  grid-template-rows: minmax(0, 1fr);
+  align-items: stretch;
+  overflow: hidden;
+}
+
+.organization-signup .login-visual {
+  position: relative;
+  align-self: stretch;
+  height: 100%;
+  min-height: 0;
+}
+
+.organization-signup .login-panel {
+  height: 100%;
+  min-height: 0;
+  justify-content: flex-start;
+  padding-top: clamp(38px, 5vw, 68px);
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-gutter: stable;
+}
+
+.organization-signup .login-content {
+  max-width: 460px;
+  margin: auto;
+  flex: 0 0 auto;
+}
+
+.organization-signup .login-footer {
+  margin-top: 30px;
+  flex-shrink: 0;
+}
+
+.organization-intro h2 {
+  font-size: clamp(29px, 2.8vw, 36px);
+  line-height: 1.16;
+}
+
+.organization-intro p {
+  max-width: 445px;
+}
+
+.organization-steps {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 32px minmax(0, 1fr);
+  align-items: start;
+  margin-top: 25px;
+}
+
+.organization-step {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  color: #8299ab;
+}
+
+.organization-step-number {
+  display: grid;
+  width: 27px;
+  height: 27px;
+  place-items: center;
+  border: 1px solid rgba(130, 169, 195, .34);
+  border-radius: 50%;
+  background: rgba(7, 19, 30, .6);
+  color: #9ab0c1;
+  font-size: 12px;
+  font-weight: 650;
+  transition: color .2s ease, border-color .2s ease, background .2s ease, box-shadow .2s ease;
+}
+
+.organization-step-label {
+  font-size: 11px;
+  font-weight: 550;
+  line-height: 1.35;
+}
+
+.organization-step.is-active {
+  color: #c6eaff;
+}
+
+.organization-step.is-active .organization-step-number,
+.organization-step.is-complete .organization-step-number {
+  border-color: rgba(59, 184, 245, .7);
+  background: linear-gradient(135deg, #087be8, #20b6e8);
+  box-shadow: 0 0 13px rgba(25, 144, 225, .2);
+  color: #fff;
+}
+
+.organization-step-connector {
+  height: 1px;
+  margin: 13px 8px 0;
+  background: rgba(130, 164, 188, .26);
+  transition: background .2s ease, box-shadow .2s ease;
+}
+
+.organization-step-connector.is-complete {
+  background: linear-gradient(90deg, #078bff, #35d6f5);
+  box-shadow: 0 0 8px rgba(53, 214, 245, .35);
+}
+
+.organization-form {
+  gap: 15px;
+  margin-top: 22px;
+}
+
+.organization-form--forward {
+  animation: organization-slide-forward .28s ease both;
+}
+
+.organization-form--backward {
+  animation: organization-slide-backward .28s ease both;
+}
+
+.organization-form .form-field {
+  gap: 7px;
+}
+
+.organization-form .form-field label {
+  font-size: 13px;
+}
+
+.organization-form .input-shell {
+  min-height: 47px;
+  gap: 9px;
+  padding-right: 11px;
+  padding-left: 11px;
+  border-radius: 8px;
+}
+
+.organization-form .input-shell input,
+.organization-form .input-shell select,
+.organization-form .input-shell textarea {
+  color: #e7f2fb;
+  font: inherit;
+  font-size: 13px;
+}
+
+.organization-form .input-shell input {
+  min-width: 0;
+  padding: 11px 0;
+}
+
+.organization-form .input-shell input::placeholder,
+.organization-form .input-shell textarea::placeholder {
+  color: #8297a9;
+  opacity: 1;
+}
+
+.organization-form .input-shell select {
+  min-width: 0;
+  padding: 11px 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.organization-form .input-shell select:focus-visible,
+.organization-form .input-shell textarea:focus-visible {
+  outline: 0;
+}
+
+.organization-form .input-shell select option {
+  background: #111d2b;
+  color: #e7f2fb;
+}
+
+.organization-form .input-shell input:focus,
+.organization-form .input-shell textarea:focus {
+  outline: 0;
+}
+
+.organization-form .input-shell textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 80px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  resize: vertical;
+}
+
+.organization-form .organization-textarea-shell {
+  align-items: flex-start;
+  padding-top: 12px;
+}
+
+.organization-form .input-shell .input-icon {
+  flex: 0 0 auto;
+}
+
+.organization-field-hint {
+  margin: -1px 0 0;
+  color: #8fa6b8;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.organization-optional {
+  color: #8fa6b8;
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.organization-phone-shell {
+  gap: 8px !important;
+}
+
+.organization-phone-shell .organization-code-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+.organization-phone-code {
+  flex: 0 0 auto;
+  width: 77px;
+  border-right: 1px solid rgba(139, 173, 197, .2) !important;
+  color: #c2d5e3 !important;
+  font-size: 12px !important;
+}
+
+.organization-phone-shell > input {
+  flex: 1 1 auto;
+}
+
+.organization-phone-shell > input::placeholder {
+  font-size: 12px;
+}
+
+.organization-select-shell {
+  position: relative;
+}
+
+.organization-form .organization-select {
+  width: 100%;
+  padding-right: 24px !important;
+  appearance: none;
+}
+
+.organization-select-chevron {
+  position: absolute;
+  right: 12px;
+  color: #7692a8;
+  pointer-events: none;
+}
+
+.organization-address-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.organization-account-note {
+  padding: 13px 14px;
+  border: 1px solid rgba(56, 160, 212, .24);
+  border-radius: 9px;
+  background: linear-gradient(135deg, rgba(20, 75, 106, .25), rgba(11, 34, 52, .48));
+  box-shadow: inset 0 1px rgba(222, 247, 255, .035);
+}
+
+.organization-account-note-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #9ee5fa;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.organization-account-note-title svg {
+  flex: 0 0 auto;
+  color: #63dafa;
+}
+
+.organization-account-note p {
+  margin: 8px 0 0;
+  color: #a7bdcc;
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.organization-declaration {
+  width: 100%;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  color: #b0c1cf;
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.organization-declaration .custom-checkbox {
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+
+.organization-declaration--error {
+  color: #ffaaaa;
+}
+
+.organization-declaration-error {
+  margin-top: -9px;
+}
+
+.organization-form .field-error {
+  font-size: 11px;
+}
+
+.organization-submit {
+  min-height: 48px;
+  gap: 9px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.organization-login-prompt {
+  margin: -2px 0 0;
+  color: #9aadc0;
+  font-size: 13px;
+  text-align: center;
+}
+
+.organization-login-prompt a {
+  color: #62c9ee;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.organization-login-prompt a:hover {
+  color: #a0eaff;
+}
+
+.organization-form-actions {
+  display: grid;
+  grid-template-columns: minmax(78px, .34fr) minmax(0, 1fr);
+  gap: 10px;
+}
+
+.organization-back-button {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid rgba(126, 158, 183, .28);
+  border-radius: 8px;
+  background: rgba(7, 17, 28, .34);
+  color: #d3e2ed;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: border-color .18s ease, background .18s ease, transform .18s ease;
+}
+
+.organization-back-button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: rgba(73, 177, 225, .55);
+  background: rgba(20, 52, 75, .48);
+}
+
+.organization-back-button:disabled {
+  cursor: wait;
+  opacity: .6;
+}
+
+.organization-back-button:focus-visible,
+.organization-login-prompt a:focus-visible {
+  outline: 2px solid #7edfff;
+  outline-offset: 3px;
+}
+
+.organization-success {
+  animation: organization-success-enter .35s ease both;
+}
+
+.organization-success-icon {
+  display: grid;
+  width: 54px;
+  height: 54px;
+  place-items: center;
+  margin-bottom: 22px;
+  border: 1px solid rgba(69, 226, 192, .32);
+  border-radius: 16px;
+  background: rgba(31, 140, 124, .16);
+  box-shadow: 0 0 24px rgba(40, 197, 165, .1);
+  color: #61dfc1;
+}
+
+.organization-success h2 {
+  margin: 0;
+  color: #f0f7ff;
+  font-size: clamp(28px, 2.7vw, 35px);
+  font-weight: 580;
+  letter-spacing: -1px;
+  line-height: 1.2;
+}
+
+.organization-success h2 span {
+  color: #31c9ee;
+}
+
+.organization-success-message {
+  margin: 14px 0 0;
+  color: #a6b8c8;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.organization-status-card {
+  display: grid;
+  gap: 13px;
+  margin-top: 23px;
+  padding: 16px;
+  border: 1px solid rgba(126, 158, 183, .22);
+  border-radius: 10px;
+  background: rgba(7, 17, 28, .34);
+}
+
+.organization-status-card > div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #c1d2de;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.organization-status-card > div:first-child svg {
+  flex: 0 0 auto;
+  color: #61dfc1;
+}
+
+.pending-status-dot {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: #f6c76b;
+  box-shadow: 0 0 9px rgba(246, 199, 107, .45);
+}
+
+.organization-status-card strong {
+  color: #f6d893;
+  font-weight: 600;
+}
+
+.organization-success-note {
+  margin: 14px 0 22px;
+  color: #8fa6b8;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.organization-login-button {
+  width: 100%;
+  text-decoration: none;
+}
+
+@keyframes organization-slide-forward {
+  from { opacity: 0; transform: translateX(14px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes organization-slide-backward {
+  from { opacity: 0; transform: translateX(-14px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes organization-success-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 1080px) {
+  .organization-signup .login-visual {
+    min-height: 0;
+  }
+}
+
+@media (min-width: 881px) and (max-height: 850px) {
+  .organization-signup .login-panel {
+    padding-top: 30px;
+    padding-bottom: 18px;
+  }
+}
+
+@media (max-width: 880px) {
+  .organization-signup.login-page {
+    overflow: hidden;
+  }
+
+  .organization-signup .login-shell {
+    height: 100%;
+    min-height: 0;
+    grid-template-columns: 1fr;
+    grid-template-rows: 280px minmax(0, 1fr);
+  }
+
+  .organization-signup .login-visual {
+    position: relative;
+    align-self: stretch;
+    height: auto;
+    min-height: 280px;
+  }
+
+  .organization-signup .login-panel {
+    height: 100%;
+    min-height: 0;
+    padding: 26px 26px 20px;
+    overflow-y: auto;
+  }
+
+  .organization-signup .mobile-brand {
+    display: inline-flex;
+    align-self: flex-start;
+    margin-bottom: 28px;
+  }
+
+  .organization-signup .login-content {
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  .organization-signup .login-footer {
+    padding-top: 28px;
+  }
+
+  .organization-intro h2 {
+    font-size: 32px;
+  }
+
+  .organization-form {
+    margin-top: 22px;
+  }
+}
+
+@media (max-width: 520px) {
+  .organization-steps {
+    grid-template-columns: minmax(0, 1fr) 18px minmax(0, 1fr);
+    margin-top: 21px;
+  }
+
+  .organization-step {
+    grid-template-columns: 24px minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  .organization-step-number {
+    width: 24px;
+    height: 24px;
+    font-size: 11px;
+  }
+
+  .organization-step-label {
+    font-size: 10px;
+  }
+
+  .organization-step-connector {
+    margin: 12px 4px 0;
+  }
+
+  .organization-address-grid {
+    gap: 9px;
+  }
+
+  .organization-form-actions {
+    grid-template-columns: 75px minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .organization-form-actions .organization-submit {
+    padding-right: 8px;
+    padding-left: 8px;
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 420px) {
+  .organization-signup .login-shell {
+    grid-template-rows: 250px minmax(0, 1fr);
+  }
+
+  .organization-signup .login-visual {
+    min-height: 250px;
+  }
+
+  .organization-signup .login-panel {
+    padding-right: 21px;
+    padding-left: 21px;
+  }
+
+  .organization-signup .mobile-brand {
+    margin-bottom: 23px;
+  }
+
+  .organization-intro h2 {
+    font-size: 29px;
+  }
+
+  .organization-form {
+    gap: 13px;
+  }
+
+  .organization-address-grid {
+    grid-template-columns: 1fr;
+    gap: 13px;
+  }
+
+  .organization-declaration {
+    font-size: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .organization-step-number,
+  .organization-step-connector,
+  .organization-back-button,
+  .organization-form--forward,
+  .organization-form--backward,
+  .organization-success {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}

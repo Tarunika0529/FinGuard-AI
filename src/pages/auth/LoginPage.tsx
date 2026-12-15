@@ -16,7 +16,6 @@ const LoginPage = () => {
   const [identifierError, setIdentifierError] = useState('');
   const [passwordError, setPasswordError] = useState('');
   const [formError, setFormError] = useState('');
-  const [providerMessage, setProviderMessage] = useState('');
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -190,43 +189,18 @@ const LoginPage = () => {
                   </>
                 ) : (
                   <>
-                    <span>Sign in to FinGuard</span>
+                    <span>Sign in</span>
                     <ArrowRight size={18} strokeWidth={2} aria-hidden="true" />
                   </>
                 )}
               </button>
             </form>
 
-            <div className="login-separator" aria-hidden="true"><span>OR CONTINUE WITH</span></div>
-            <div className="social-login-options">
-              <button
-                className="social-login-button"
-                type="button"
-                onClick={() => setProviderMessage('Google sign-in is not configured for this project yet.')}
-              >
-                <svg className="provider-logo provider-logo--google" viewBox="0 0 48 48" aria-hidden="true">
-                  <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z" transform="translate(2 2)" />
-                  <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.9c-.58 2.96-2.26 5.48-4.72 7.18l7.65 5.94c4.46-4.12 7.15-10.18 7.15-17.59Z" transform="translate(-1 0)" />
-                  <path fill="#FBBC05" d="M10.53 28.59a14.5 14.5 0 0 1 0-9.18l-7.98-6.19a23.9 23.9 0 0 0 0 21.56l7.98-6.19Z" transform="translate(0 1)" />
-                  <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.9-5.8l-7.65-5.94c-2.13 1.43-4.86 2.28-8.25 2.28-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48Z" transform="translate(2 -2)" />
-                </svg>
-                <span>Google</span>
-              </button>
-              <button
-                className="social-login-button"
-                type="button"
-                onClick={() => setProviderMessage('Microsoft sign-in is not configured for this project yet.')}
-              >
-                <svg className="provider-logo provider-logo--microsoft" viewBox="0 0 24 24" aria-hidden="true">
-                  <path fill="#F25022" d="M1 1h10v10H1z" />
-                  <path fill="#7FBA00" d="M13 1h10v10H13z" />
-                  <path fill="#00A4EF" d="M1 13h10v10H1z" />
-                  <path fill="#FFB900" d="M13 13h10v10H13z" />
-                </svg>
-                <span>Microsoft</span>
-              </button>
-            </div>
-            {providerMessage && <p className="provider-message" role="status">{providerMessage}</p>}
+            <nav className="login-page-links" aria-label="More FinGuard AI pages">
+              <Link to="/">Back to homepage</Link>
+              <span aria-hidden="true" />
+              <Link to="/signup">Sign up</Link>
+            </nav>
 
             <div className="login-assurance">
               <span className="assurance-icon"><Fingerprint size={16} /></span>
